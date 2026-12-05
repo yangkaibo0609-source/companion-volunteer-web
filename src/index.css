@@ -7925,15 +7925,6 @@ body,
   text-underline-offset: .16em;
   white-space: nowrap;
 }
-.editorial-data-note {
-  display: block;
-  max-width: 53em;
-  margin: -.25rem auto 1.05rem;
-  color: var(--ink-soft);
-  font-size: .86rem;
-  line-height: 1.6;
-}
-
 .inline-data-chart,
 .chalk-notes-paper .inline-data-chart {
   max-width: none;

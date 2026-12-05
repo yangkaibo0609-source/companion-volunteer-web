@@ -24,7 +24,6 @@ function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData;
           ))}
         </p>
       )}
-      {paragraph.note && <small className="editorial-data-note">{paragraph.note}</small>}
       {paragraph.chart && <InlineDataChart chart={paragraph.chart} />}
     </>
   )
