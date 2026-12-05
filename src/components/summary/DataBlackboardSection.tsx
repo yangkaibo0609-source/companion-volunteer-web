@@ -6,12 +6,14 @@ import { InlineDataChart } from './InlineDataChart'
 import { VolunteerMessageWall } from './VolunteerMessageWall'
 import { VolunteerPhotoWall } from './VolunteerPhotoWall'
 import { VolunteerVoiceWall } from './VolunteerVoiceWall'
+import { SourceCitation } from './SourceCitation'
+import { EvidenceChart } from './EvidenceChart'
 
 type DataBlackboardSectionProps = {
   sectionRef?: RefObject<HTMLElement | null>
 }
 
-function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData; index: number }) {
+function SourceParagraph({ paragraph, index, scene }: { paragraph: SourceParagraphData; index: number; scene: Scene }) {
   return (
     <>
       {paragraph.segments.length > 0 && (
@@ -19,19 +21,26 @@ function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData;
           {paragraph.segments.map((segment, segmentIndex) => (
             <span className={segment.emphasis ? 'source-emphasis' : undefined} key={`${segment.text}-${segmentIndex}`}>
               {segment.text}
+              {segment.sourceId && <SourceCitation sourceId={segment.sourceId} anchor={scene.id + '-' + index + '-' + segmentIndex} location={scene.label + '正文' + (index + 1)} />}
             </span>
           ))}
         </p>
       )}
       {paragraph.chart && <InlineDataChart chart={paragraph.chart} />}
+      {paragraph.evidenceChart && <EvidenceChart chartId={paragraph.evidenceChart} location={scene.label} />}
     </>
   )
 }
 
-function ChalkReveal({ paragraphs, visible }: { paragraphs: SourceParagraphData[]; visible: boolean }) {
+function ChalkReveal({ scene, visible }: { scene: Scene; visible: boolean }) {
   return (
     <div className={`chalk-lines${visible ? ' is-visible' : ''}`}>
-      {paragraphs.map((paragraph, index) => <SourceParagraph index={index} key={`${index}-${paragraph.segments.map((segment) => segment.text).join('')}`} paragraph={paragraph} />)}
+      {scene.paragraphs.map((paragraph, index) => (
+        <Fragment key={index}>
+          <SourceParagraph index={index} paragraph={paragraph} scene={scene} />
+          {scene.evidenceChart === 'wellbeing' && index === 1 && <EvidenceChart chartId="wellbeing" location={scene.label} />}
+        </Fragment>
+      ))}
     </div>
   )
 }
@@ -102,25 +111,29 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
       <div className="data-blackboard-scene__notes">
         <div className="chalk-notes-paper is-visible">
           <span className="chalk-notes-paper__pin" aria-hidden="true" />
-          <ChalkReveal paragraphs={scene.paragraphs} visible />
-          <div
+          <ChalkReveal scene={scene} visible />
+          {scene.evidenceChart && scene.evidenceChart !== 'wellbeing' && <EvidenceChart chartId={scene.evidenceChart} location={scene.label} />}
+          {scene.relatedInterview && <a className="evidence-interview-link" href={scene.relatedInterview.href}>{scene.relatedInterview.label} →</a>}
+          {scene.metrics.length > 0 && <div
             className="chalk-metric-cluster is-visible"
             style={{ '--metric-count': Math.min(scene.metrics.length, 4) } as CSSProperties}
           >
             {scene.metrics.map((metric, index) => (
+              <div className="evidence-metric" key={`${metric.value}${metric.label}`}>
               <ChalkMetric
-                key={`${metric.value}${metric.label}`}
                 metric={metric}
                 index={index}
                 selected={selectedMetric === `${metric.value}${metric.label}`}
                 visible
                 onSelect={() => setSelectedMetric((current) => (current === `${metric.value}${metric.label}` ? null : `${metric.value}${metric.label}`))}
               />
+              {metric.sourceId && <SourceCitation sourceId={metric.sourceId} anchor={scene.id + '-metric-' + index} location={scene.label + '数字卡'} />}
+              </div>
             ))}
-          </div>
+          </div>}
           {scene.postscript && (
             <section className="chalk-postscript" aria-label="时间的重量补充叙事">
-              <InlineDataChart chart={scene.postscript.chart} className="inline-data-chart--time" />
+              {scene.postscript.chart && <InlineDataChart chart={scene.postscript.chart} className="inline-data-chart--time" />}
               <div className="chalk-postscript__copy">
                 {scene.postscript.paragraphs.map((text, index) => (
                   index === scene.postscript?.headingIndex
@@ -133,7 +146,7 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
           <ChalkTimeline items={scene.timeline} visible />
           {scene.closing && (
             <div className="chalk-closing is-visible">
-              <SourceParagraph index={scene.paragraphs.length} paragraph={scene.closing} />
+              <SourceParagraph index={scene.paragraphs.length} paragraph={scene.closing} scene={scene} />
             </div>
           )}
         </div>

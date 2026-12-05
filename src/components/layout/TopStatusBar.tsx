@@ -12,7 +12,7 @@ export function TopStatusBar({ mode, onRestart }: TopStatusBarProps) {
   const energy = useGameStore((state) => state.energy)
   const selectedChoices = useGameStore((state) => state.selectedChoices)
   const scene = gameScenes[currentSceneIndex]
-  const statusText = mode === 'opening' ? '拉动陪护证开始' : mode === 'summary' ? '今日陪护记录' : scene.title
+  const statusText = mode === 'opening' ? '拉动陪护证开始' : mode === 'summary' ? '模拟陪护记录' : scene.title
 
   return (
     <header className="top-status" aria-label="体验状态">
