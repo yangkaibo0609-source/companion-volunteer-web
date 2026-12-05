@@ -10,11 +10,11 @@ export function VolunteerMessageWall() {
 
       <div className="volunteer-message-list">
         {volunteerMessages.map((message, index) => (
-          <article className="volunteer-message" key={message.id} id={'volunteer-message-' + message.id} tabIndex={-1}>
+          <article className={message.id === "03" ? "volunteer-message volunteer-message--lead" : "volunteer-message"} key={message.id}>
             <img alt="" src={message.avatar} />
             <div className="volunteer-message__bubble">
               <span>{message.identity}</span>
-              <p>{message.answer}</p>
+              <blockquote>{message.answer}</blockquote>
             </div>
             <span className="volunteer-message__index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
           </article>

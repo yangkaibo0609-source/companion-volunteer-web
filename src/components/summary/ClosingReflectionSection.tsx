@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { volunteerHighFrequencyChart } from '../../data/dataNewsContent'
+import { InlineDataChart } from './InlineDataChart'
 
 const reflectionLines = [
   { type: 'kicker', content: '主题收束' },
@@ -37,7 +39,7 @@ export function ClosingReflectionSection() {
       aria-label="照亮他人的人，谁来照亮他们"
     >
       <div className="closing-reflection-section__glow" aria-hidden="true" />
-      <div className="closing-reflection-section__layout closing-reflection-section__layout--text-only">
+      <div className="closing-reflection-section__layout">
         <div className="closing-reflection-section__copy">
           {reflectionLines.map((line, index) => {
             const style = { '--reveal-index': index } as CSSProperties
@@ -53,6 +55,8 @@ export function ClosingReflectionSection() {
             return <p key={line.content} className="closing-reflection-reveal" style={style}>{line.content}</p>
           })}
         </div>
+
+        <InlineDataChart chart={volunteerHighFrequencyChart} className="inline-data-chart--closing" />
       </div>
     </section>
   )

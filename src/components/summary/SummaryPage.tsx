@@ -6,8 +6,6 @@ import { ClosingReflectionSection } from './ClosingReflectionSection'
 import { DataBlackboardSection } from './DataBlackboardSection'
 import { InterviewTicketSection } from './InterviewTicketSection'
 import { SummaryReview3D } from './SummaryReview3D'
-import { PolicyTimeline } from './PolicyTimeline'
-import { SourceIndex } from './SourceCitation'
 
 type SummaryPageProps = {
   onRestart: () => void
@@ -110,8 +108,8 @@ export function SummaryPage({ onRestart }: SummaryPageProps) {
             </div>
 
             <div className="summary-grid summary-grid--scores">
-              <ScoreCard label="信任值（模拟）" value={trust} animatedValue={animatedTrust} />
-              <ScoreCard label="精力值（模拟）" value={energy} animatedValue={animatedEnergy} />
+              <ScoreCard label="信任值" value={trust} animatedValue={animatedTrust} />
+              <ScoreCard label="精力值" value={energy} animatedValue={animatedEnergy} />
             </div>
 
             <button className="summary-settlement__continue" type="button" onClick={() => setStage('review')}>
@@ -141,17 +139,11 @@ export function SummaryPage({ onRestart }: SummaryPageProps) {
               </p>
             </div>
 
-            <div className="summary-ending-panel" aria-label="游戏内选择记录">
+            <div className="summary-ending-panel" aria-label="陪护倾向统计">
               <span>观察陪伴 {observingCount} 次</span>
               <span>温和引导 {gentleCount} 次</span>
               <span>直接介入 {forcefulCount} 次</span>
             </div>
-
-            <nav className="investigation-bridge" aria-label="从模拟体验到真实调查">
-              <a href="#policy-inclusive-education">课堂 → 融合教育</a>
-              <a href="#interview-story-xiaxia">音乐 →《阳光下的那首歌》</a>
-              <a href="#time-blackboard">分别与陪伴 → 他们付出了多少？</a>
-            </nav>
 
             <div className="summary-ending-actions">
               <button className="summary-data-scroll" type="button" onClick={scrollToDataBlackboard}>
@@ -165,10 +157,8 @@ export function SummaryPage({ onRestart }: SummaryPageProps) {
           </section>
 
           <DataBlackboardSection sectionRef={dataBlackboardRef} />
-          <PolicyTimeline />
           <InterviewTicketSection />
           <ClosingReflectionSection />
-          <SourceIndex />
         </>
       )}
     </main>

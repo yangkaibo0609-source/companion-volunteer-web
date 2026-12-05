@@ -103,7 +103,6 @@ function FanTicket({
     >
       <button
         className="hanging-ticket__button"
-        id={'interview-story-' + story.id}
         type="button"
         onClick={() => {
           if (!dragging && dragPull <= 0.1) onSelect()
@@ -303,7 +302,6 @@ export function InterviewTicketSection({ sectionRef }: InterviewTicketSectionPro
 
   return (
     <section
-      id="interview-tickets"
       ref={sectionRef}
       className={`interview-ticket-section${selectedStory ? ' is-staged' : ''}${galleryVisible ? ' is-gallery-visible' : ''}`}
       aria-label="访谈票根"

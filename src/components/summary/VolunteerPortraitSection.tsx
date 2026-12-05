@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { annualHoursPerVolunteer, figures, nationalVolunteerTotal, populationEstimate } from '../../data/dataSources'
+import { annualHours, volunteerTotalMetric } from '../../data/dataNewsContent'
 import { portraitSource } from '../../data/portraitData'
 
 type VolunteerPortraitSectionProps = {
@@ -44,7 +44,10 @@ const voiceScenes: BlackboardScene[] = [
     ],
     insight: '一个家庭被困住的，往往不只是诊断本身，还有漫长照护里不断叠加的时间、金钱和情绪成本。',
     notes: [
-      { value: populationEstimate, label: '心智障碍者历史估计', detail: '2020年全国人大代表建议引用；不是当前人口' },
+      { value: '1200万—2000万', label: '心智障碍群体', detail: '文稿整理的群体规模估计' },
+      { value: '1300万—1400万', label: '孤独症谱系障碍人群', detail: '对应康复、教育与长期支持需求' },
+      { value: '5871元/月', label: '心智障碍者家庭月均支出', detail: '子女相关支出约占 43%' },
+      { value: '87%', label: '主要照护者为母亲', detail: '照护压力长期落在家庭内部' },
     ],
   },
   {
@@ -53,9 +56,14 @@ const voiceScenes: BlackboardScene[] = [
     question: '谁在走近他们？',
     deck: '志愿者不是单一的“好人”形象，而是一组具体的人。',
     answer: ['志愿者不是单一的面孔。', '他们从不同生活里走来，又在同一个现场相遇。'],
-    insight: '志愿者从各自的生活走到助残服务的现场。',
+    insight: '注册系统里的年轻人、女性、学生，与现场里更成熟、更稳定的活跃志愿者，一起构成了助残服务的真实底盘。',
     notes: [
-      { value: nationalVolunteerTotal + '人', label: '2024年全国志愿者总数', detail: '中国慈善发展报告（2025）' },
+      { ...volunteerTotalMetric, detail: '《中国慈善发展报告（2025）》' },
+      { value: '3744.3万', label: '助残志愿者', detail: '从庞大网络走向残障群体与家庭' },
+      { value: '65.79%', label: '女性志愿者', detail: '注册画像中女性占比较高' },
+      { value: '61.46%', label: '学生群体', detail: '年龄集中在 15—22 岁' },
+      { value: '43.1岁', label: '活跃志愿者平均年龄', detail: '现场稳定陪伴者更成熟' },
+      { value: '81%', label: '已婚群体', detail: '许多人也承担家庭责任' },
     ],
     people: [
       { title: '学生志愿者', body: '从周末、夜晚、假期里挤出时间。' },
@@ -71,8 +79,9 @@ const voiceScenes: BlackboardScene[] = [
     answer: ['他们不是闲人。', '他们只是把自己的休息时间，挪给了另一个家庭。'],
     insight: '文稿里的志愿者反复提到：真正被消耗的，不只有活动里的几个小时，还有通勤、等待、返程和活动结束后的情绪劳动。',
     notes: [
-      { value: figures.annualServiceYi + '亿小时', label: '2024年活跃志愿者服务总时长', detail: '全国活跃志愿者贡献的服务时间' },
-      { value: annualHoursPerVolunteer.toFixed(2) + '小时/人', label: '2024年活跃志愿者人均年度服务时长', detail: '用报告公布的总时长与人数复算' },
+      { value: '41.06亿小时', label: '年度服务总时长', detail: '全国活跃志愿者贡献的服务时间' },
+      { value: annualHours, label: '2024年活跃志愿者人均年度服务时长', detail: '41.06亿小时 ÷ 7704万人复算' },
+      { value: '约1.5小时', label: '典型单程通勤', detail: '高校志愿者常提到的路程成本' },
     ],
     timeline: [
       { time: '周末', story: '把原本属于自己的休息日留给活动现场。' },
@@ -88,10 +97,11 @@ const voiceScenes: BlackboardScene[] = [
     question: '为什么照亮他人的人，也会疲惫？',
     deck: '善意会发光，但善意本身也会被消耗。',
     answer: ['不是每一个愿意照亮别人的人，', '都能一直留在现场。'],
-    insight: '文稿把困境写得更具体：公益从业者的职业倦怠与志愿者面对的通勤负担，来自不同证据。',
+    insight: '文稿把困境写得更具体：职业倦怠、长距离通勤、志愿者留存不足、风险保障缺口和机构资金压力彼此缠绕。',
     notes: [
-      { value: figures.phq9 + '%', label: '受访公益从业者 PHQ-9 得分 ≥ 5', detail: '2025年刊发；202份有效答卷的量表分组' },
-      { value: '1—2人', label: '同期加入后可能留下的人', detail: '一位受访者的回忆，不能代表总体留存' },
+      { value: '63.86%', label: '受访公益从业者 PHQ-9 得分≥5', detail: '来自公益人职业倦怠与心理健康调查' },
+      { value: '不足两成', label: '长期留存困难', detail: '体验一次后离开的志愿者并不少见' },
+      { value: '1—2人', label: '同期加入后可能留下的人', detail: '访谈中提到的长期坚持困境' },
     ],
     keywords: ['通勤太远', '服务太累', '学业压力', '长期留存困难', '机构支持有限', '制度保障不足'],
   },
