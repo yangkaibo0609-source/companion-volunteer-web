@@ -1,8 +1,11 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
 import { dataBlackboardScenes, type BlackboardMetric, type DataBlackboardScene as Scene, type SourceParagraph as SourceParagraphData } from '../../data/dataBlackboard'
 import { dataSectionCovers, type SectionCoverAsset } from '../../data/sectionCovers'
+import { citationAnchor } from '../../data/editorialSources'
 import { SectionCover } from './SectionCover'
 import { InlineDataChart } from './InlineDataChart'
+import { SourceCitation } from './SourceNotes'
+import { MentalFigure, RehabFigure, RegistrationFigure, WageFigure } from './VerifiedFigures'
 import { VolunteerMessageWall } from './VolunteerMessageWall'
 import { VolunteerPhotoWall } from './VolunteerPhotoWall'
 import { VolunteerVoiceWall } from './VolunteerVoiceWall'
@@ -11,7 +14,8 @@ type DataBlackboardSectionProps = {
   sectionRef?: RefObject<HTMLElement | null>
 }
 
-function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData; index: number }) {
+function SourceParagraph({ paragraph, index, sceneId }: { paragraph: SourceParagraphData; index: number; sceneId: string }) {
+  const hasSource = (id: string) => paragraph.segments.some((segment) => segment.source?.id === id)
   return (
     <>
       {paragraph.segments.length > 0 && (
@@ -19,20 +23,36 @@ function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData;
           {paragraph.segments.map((segment, segmentIndex) => (
             <span className={segment.emphasis ? 'source-emphasis' : undefined} key={`${segment.text}-${segmentIndex}`}>
               {segment.text}
-              {segment.source && <sup><a className="editorial-source" href={segment.source.href} aria-label={segment.source.title} target="_blank" rel="noreferrer">〔来源〕</a></sup>}
+              {segment.source && <SourceCitation evidence={segment.source} anchor={citationAnchor(sceneId, index, segmentIndex)} />}
             </span>
           ))}
         </p>
+      )}
+      {sceneId === 'group' && hasSource('rehab') && <RehabFigure />}
+      {sceneId === 'volunteers' && hasSource('registered') && <RegistrationFigure />}
+      {sceneId === 'dilemma' && hasSource('mental') && <MentalFigure />}
+      {sceneId === 'dilemma' && hasSource('wages') && <WageFigure />}
+      {sceneId === 'time' && hasSource('service') && (
+        <figure className="editorial-interview-quote">
+          <blockquote>“机构离学校远来回两小时，觉得很折腾很累。”</blockquote>
+          <figcaption><a href="#volunteer-message-03">受访者03 · 阅读完整留言 ↗</a></figcaption>
+        </figure>
+      )}
+      {sceneId === 'echo' && hasSource('rehab') && (
+        <figure className="editorial-interview-quote">
+          <blockquote>“读不懂孩子们的语言”</blockquote>
+          <figcaption><a href="#interview-story-aping">志愿者访谈 · 阅读陪护故事 ↗</a></figcaption>
+        </figure>
       )}
       {paragraph.chart && <InlineDataChart chart={paragraph.chart} />}
     </>
   )
 }
 
-function ChalkReveal({ paragraphs, visible }: { paragraphs: SourceParagraphData[]; visible: boolean }) {
+function ChalkReveal({ paragraphs, visible, sceneId }: { paragraphs: SourceParagraphData[]; visible: boolean; sceneId: string }) {
   return (
     <div className={`chalk-lines${visible ? ' is-visible' : ''}`}>
-      {paragraphs.map((paragraph, index) => <SourceParagraph index={index} key={`${index}-${paragraph.segments.map((segment) => segment.text).join('')}`} paragraph={paragraph} />)}
+      {paragraphs.map((paragraph, index) => <SourceParagraph index={index} key={`${index}-${paragraph.segments.map((segment) => segment.text).join('')}`} paragraph={paragraph} sceneId={sceneId} />)}
     </div>
   )
 }
@@ -174,7 +194,7 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
       <div className="data-blackboard-scene__notes" hidden={!open} id={notesId}>
         <div className="chalk-notes-paper is-visible">
           <span className="chalk-notes-paper__pin" aria-hidden="true" />
-          <ChalkReveal paragraphs={scene.paragraphs} visible />
+          <ChalkReveal paragraphs={scene.paragraphs} visible sceneId={scene.id} />
           <div
             className="chalk-metric-cluster is-visible"
             style={{ '--metric-count': Math.min(scene.metrics.length, 4) } as CSSProperties}
@@ -192,7 +212,6 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
           </div>
           {scene.postscript && (
             <section className="chalk-postscript" aria-label="时间的重量补充叙事">
-              <InlineDataChart chart={scene.postscript.chart} className="inline-data-chart--time" />
               <div className="chalk-postscript__copy">
                 {scene.postscript.paragraphs.map((text, index) => (
                   index === scene.postscript?.headingIndex
@@ -205,7 +224,7 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
           <ChalkTimeline items={scene.timeline} visible />
           {scene.closing && (
             <div className="chalk-closing is-visible">
-              <SourceParagraph index={scene.paragraphs.length} paragraph={scene.closing} />
+              <SourceParagraph index={scene.paragraphs.length} paragraph={scene.closing} sceneId={scene.id} />
             </div>
           )}
         </div>

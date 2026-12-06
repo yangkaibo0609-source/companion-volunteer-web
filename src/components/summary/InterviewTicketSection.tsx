@@ -103,6 +103,7 @@ function FanTicket({
     >
       <button
         className="hanging-ticket__button"
+        id={`interview-story-${story.id}`}
         type="button"
         onClick={() => {
           if (!dragging && dragPull <= 0.1) onSelect()

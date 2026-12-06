@@ -10,7 +10,7 @@ export function VolunteerMessageWall() {
 
       <div className="volunteer-message-list">
         {volunteerMessages.map((message, index) => (
-          <article className={message.id === "03" ? "volunteer-message volunteer-message--lead" : "volunteer-message"} key={message.id}>
+          <article className="volunteer-message" id={'volunteer-message-' + message.id} key={message.id}>
             <img alt="" src={message.avatar} />
             <div className="volunteer-message__bubble">
               <span>{message.identity}</span>

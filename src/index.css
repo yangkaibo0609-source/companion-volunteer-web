@@ -7996,27 +7996,20 @@ body,
 }
 
 .volunteer-message__bubble {
-  background: rgb(255 249 226 / .58);
+  background: rgb(255 249 226 / .6);
   border: 0;
   border-radius: 0;
   border-block-start: 1px solid rgb(61 94 55 / .32);
   box-shadow: none;
+  min-width: 0;
 }
 .volunteer-message__bubble span { color: var(--ink-soft); }
 .volunteer-message__bubble blockquote {
   margin: 0;
   color: var(--ink);
   font: 500 clamp(1rem, 1.45vw, 1.22rem)/1.76 var(--font-body);
+  overflow-wrap: anywhere;
 }
-.volunteer-message--lead .volunteer-message__bubble {
-  border-block-start: 2px solid rgb(75 108 52 / .63);
-  background: rgb(255 241 176 / .63);
-}
-.volunteer-message--lead blockquote {
-  font: 650 clamp(1.18rem, 2vw, 1.72rem)/1.62 var(--font-display);
-}
-.volunteer-message--lead blockquote::before { content: '“'; color: #586d38; font-size: 1.32em; line-height: 0; }
-.volunteer-message--lead blockquote::after { content: '”'; color: #586d38; }
 .volunteer-photo-wall .investigation-heading h2,
 .volunteer-voice-wall .investigation-heading h2 { margin-bottom: .28em; }
 
