@@ -4,8 +4,11 @@ import { useGameStore } from '../../store/gameStore'
 import { countTone, getEndingLevel } from '../../utils/gameScore'
 import { ClosingReflectionSection } from './ClosingReflectionSection'
 import { DataBlackboardSection } from './DataBlackboardSection'
+import { GameResultSave } from './GameResultSave'
 import { InterviewTicketSection } from './InterviewTicketSection'
+import { PolicyTimeline } from './PolicyTimeline'
 import { SummaryReview3D } from './SummaryReview3D'
+import './smallReviewEdits.css'
 
 type SummaryPageProps = {
   onRestart: () => void
@@ -112,6 +115,8 @@ export function SummaryPage({ onRestart }: SummaryPageProps) {
               <ScoreCard label="精力值" value={energy} animatedValue={animatedEnergy} />
             </div>
 
+            <GameResultSave trust={trust} energy={energy} records={selectedChoices} />
+
             <button className="summary-settlement__continue" type="button" onClick={() => setStage('review')}>
               查看今天的五次选择
             </button>
@@ -157,6 +162,7 @@ export function SummaryPage({ onRestart }: SummaryPageProps) {
           </section>
 
           <DataBlackboardSection sectionRef={dataBlackboardRef} />
+          <PolicyTimeline />
           <InterviewTicketSection />
           <ClosingReflectionSection />
         </>

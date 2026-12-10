@@ -1,0 +1,182 @@
+.chalk-lines > .blackboard-source-note {
+  display: none;
+}
+
+.chalk-lines.is-visible > .blackboard-source-note {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.35rem 0 1rem;
+}
+
+.blackboard-source-note small,
+.volunteer-interview-analysis small {
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+.blackboard-source-note a,
+.policy-chronology a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  overflow-wrap: anywhere;
+}
+
+.game-result-save {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  justify-content: center;
+  margin: 0.7rem auto 0;
+  max-width: 34rem;
+}
+
+.game-result-save p {
+  flex-basis: 100%;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.game-result-save button {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+}
+
+.game-result-save button:disabled {
+  opacity: 0.7;
+}
+
+.game-result-save span {
+  font-size: 0.84rem;
+}
+
+.volunteer-interview-analysis {
+  border-block-start: 1px solid rgb(53 75 49 / 0.3);
+  color: var(--ink);
+  margin: clamp(1.8rem, 5vw, 3rem) auto 0;
+  max-width: 44rem;
+  padding-block-start: 1.3rem;
+}
+
+.volunteer-interview-analysis h3,
+.volunteer-interview-analysis p {
+  margin: 0 0 0.7rem;
+}
+
+.volunteer-interview-analysis p {
+  line-height: 1.75;
+}
+
+.policy-chronology {
+  color: var(--ink);
+  margin-inline: auto;
+  max-width: 52rem;
+  padding: clamp(3rem, 7vw, 5rem) clamp(1.25rem, 5vw, 3rem);
+  width: 100%;
+}
+
+.policy-chronology h2 {
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  line-height: 1.25;
+  margin: 0 0 0.7rem;
+}
+
+.policy-chronology p {
+  line-height: 1.65;
+  margin: 0;
+}
+
+.policy-chronology ol {
+  border-inline-start: 1px solid rgb(53 75 49 / 0.34);
+  display: grid;
+  gap: 1.35rem;
+  list-style: none;
+  margin: 1.9rem 0 1.5rem 0.32rem;
+  padding: 0;
+}
+
+.policy-chronology__node {
+  --policy-accent: #365737;
+  display: grid;
+  gap: 0.35rem 1.15rem;
+  grid-template-columns: minmax(6.7rem, max-content) minmax(0, 1fr);
+  padding-inline-start: 1.15rem;
+  position: relative;
+}
+
+.policy-chronology__node--volunteer {
+  --policy-accent: #775121;
+}
+
+.policy-chronology__node::before {
+  background: var(--policy-accent);
+  border-radius: 50%;
+  content: '';
+  height: 0.62rem;
+  inset: 0.35rem auto auto -0.31rem;
+  position: absolute;
+  width: 0.62rem;
+}
+
+.policy-chronology__date {
+  align-content: start;
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.policy-chronology__date time {
+  font-weight: 700;
+}
+
+.policy-chronology__date span,
+.policy-chronology__kind,
+.policy-chronology__entry small,
+.policy-chronology__note {
+  font-size: 0.84rem;
+}
+
+.policy-chronology__date span,
+.policy-chronology__kind {
+  color: var(--policy-accent);
+}
+
+.policy-chronology__entry h3 {
+  font-size: 1.06rem;
+  line-height: 1.45;
+  margin: 0.2rem 0;
+}
+
+.policy-chronology__entry small {
+  display: block;
+  line-height: 1.55;
+  margin-block-start: 0.28rem;
+}
+
+.policy-chronology__sr-only {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 42rem) {
+  .policy-chronology__node {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .policy-chronology__date {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+}

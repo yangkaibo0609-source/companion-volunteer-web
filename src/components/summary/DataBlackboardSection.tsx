@@ -23,6 +23,15 @@ function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData;
           ))}
         </p>
       )}
+      {paragraph.sources && (
+        <div className="blackboard-source-note">
+          {paragraph.sources.map((source) => (
+            <small key={source.href}>
+              来源 <a href={source.href} target="_blank" rel="noreferrer">{source.label}</a>。{source.detail}
+            </small>
+          ))}
+        </div>
+      )}
       {paragraph.chart && <InlineDataChart chart={paragraph.chart} />}
     </>
   )
