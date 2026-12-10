@@ -41,13 +41,7 @@ export function InlineDataChart({ chart, className }: InlineDataChartProps) {
 
   return (
     <figure className={`inline-data-chart${loaded ? ' is-loaded' : ''}${className ? ` ${className}` : ''}`} ref={chartRef}>
-      <figcaption>
-        <div className="editorial-figure-heading">
-          <strong>{chart.title}</strong>
-          <a href={chart.src} rel="noreferrer" target="_blank">打开原图 ↗</a>
-        </div>
-        {chart.note && <small>{chart.note}</small>}
-      </figcaption>
+      <figcaption>{chart.title}</figcaption>
       <div className="inline-data-chart__viewport">
         {shouldLoad && !failed ? (
           <>
@@ -55,6 +49,7 @@ export function InlineDataChart({ chart, className }: InlineDataChartProps) {
             <iframe
               src={chart.src}
               title={chart.title}
+              loading="lazy"
               onError={() => setFailed(true)}
               onLoad={() => setLoaded(true)}
             />

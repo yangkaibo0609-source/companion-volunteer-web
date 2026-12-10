@@ -4,10 +4,7 @@ import { useGameStore } from '../../store/gameStore'
 import { countTone, getEndingLevel } from '../../utils/gameScore'
 import { ClosingReflectionSection } from './ClosingReflectionSection'
 import { DataBlackboardSection } from './DataBlackboardSection'
-import { GameChoiceSurvey } from './GameChoiceSurvey'
 import { InterviewTicketSection } from './InterviewTicketSection'
-import { PolicyTimeline } from './PolicyTimeline'
-import { SourceNotes } from './SourceNotes'
 import { SummaryReview3D } from './SummaryReview3D'
 
 type SummaryPageProps = {
@@ -158,13 +155,10 @@ export function SummaryPage({ onRestart }: SummaryPageProps) {
               </button>
             </div>
           </section>
-          <GameChoiceSurvey records={selectedChoices} trust={trust} energy={energy} onSkip={scrollToDataBlackboard} />
 
           <DataBlackboardSection sectionRef={dataBlackboardRef} />
-          <PolicyTimeline />
           <InterviewTicketSection />
           <ClosingReflectionSection />
-          <SourceNotes />
         </>
       )}
     </main>

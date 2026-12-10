@@ -1,4 +1,3 @@
-import { volunteerTotalMetric } from './dataNewsContent'
 import watercolorBg from '../assets/story/watercolor-bg.png'
 import storyCarry from '../assets/story/story-carry.png'
 import storyHug from '../assets/story/story-hug.png'
@@ -68,7 +67,7 @@ export const volunteerStoryDeck: StoryDeckSlide[] = [
     imageNote: 'The people who come closer',
     backText: '志愿者的面孔从来不是单一的。',
     dataNotes: [
-      volunteerTotalMetric,
+      { label: '实名注册志愿者', value: '2.68 亿' },
       { label: '助残志愿者', value: '3744.3 万' },
       { label: '志愿者的面孔', value: '从来不是单一的' },
     ],

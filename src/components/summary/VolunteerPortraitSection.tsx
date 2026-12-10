@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { annualHours, volunteerTotalMetric } from '../../data/dataNewsContent'
 import { portraitSource } from '../../data/portraitData'
 
 type VolunteerPortraitSectionProps = {
@@ -58,7 +57,7 @@ const voiceScenes: BlackboardScene[] = [
     answer: ['志愿者不是单一的面孔。', '他们从不同生活里走来，又在同一个现场相遇。'],
     insight: '注册系统里的年轻人、女性、学生，与现场里更成熟、更稳定的活跃志愿者，一起构成了助残服务的真实底盘。',
     notes: [
-      { ...volunteerTotalMetric, detail: '《中国慈善发展报告（2025）》' },
+      { value: '2.68亿', label: '实名注册志愿者', detail: '志愿服务网络的总体规模' },
       { value: '3744.3万', label: '助残志愿者', detail: '从庞大网络走向残障群体与家庭' },
       { value: '65.79%', label: '女性志愿者', detail: '注册画像中女性占比较高' },
       { value: '61.46%', label: '学生群体', detail: '年龄集中在 15—22 岁' },
@@ -80,7 +79,7 @@ const voiceScenes: BlackboardScene[] = [
     insight: '文稿里的志愿者反复提到：真正被消耗的，不只有活动里的几个小时，还有通勤、等待、返程和活动结束后的情绪劳动。',
     notes: [
       { value: '41.06亿小时', label: '年度服务总时长', detail: '全国活跃志愿者贡献的服务时间' },
-      { value: annualHours, label: '2024年活跃志愿者人均年度服务时长', detail: '41.06亿小时 ÷ 7704万人复算' },
+      { value: '86.52小时/年', label: '平均到每位活跃志愿者', detail: '被拆成一次次周末与夜晚' },
       { value: '约1.5小时', label: '典型单程通勤', detail: '高校志愿者常提到的路程成本' },
     ],
     timeline: [
@@ -99,7 +98,7 @@ const voiceScenes: BlackboardScene[] = [
     answer: ['不是每一个愿意照亮别人的人，', '都能一直留在现场。'],
     insight: '文稿把困境写得更具体：职业倦怠、长距离通勤、志愿者留存不足、风险保障缺口和机构资金压力彼此缠绕。',
     notes: [
-      { value: '63.86%', label: '受访公益从业者 PHQ-9 得分≥5', detail: '来自公益人职业倦怠与心理健康调查' },
+      { value: '63.86%', label: '受访公益人存在不同程度抑郁', detail: '来自公益人职业倦怠与心理健康调查' },
       { value: '不足两成', label: '长期留存困难', detail: '体验一次后离开的志愿者并不少见' },
       { value: '1—2人', label: '同期加入后可能留下的人', detail: '访谈中提到的长期坚持困境' },
     ],

@@ -1,5 +1,3 @@
-import { annualHours, volunteerTotal } from './dataNewsContent'
-
 export type PortraitMetric = {
   label: string
   value: string
@@ -57,9 +55,9 @@ export const portraitMetrics: PortraitMetric[] = [
     detail: '其中 0-14 岁孤独症儿童约 200 万-500 万。',
   },
   {
-    label: '2024年全国志愿者总数',
-    value: '约2.68亿人',
-    detail: '来源：《中国慈善发展报告（2025）》。',
+    label: '实名注册志愿者',
+    value: '2.68亿',
+    detail: '志愿队伍 135 万个，志愿服务项目 1332 万个。',
   },
   {
     label: '助残志愿者',
@@ -111,7 +109,7 @@ export const loadCards: LoadCard[] = [
   {
     title: '时间不是剩余，而是挤出来的',
     value: '41.06亿小时',
-    body: '2024年活跃志愿者年度服务时长，按41.06亿小时 ÷ 7704万人复算，人均' + annualHours + '。',
+    body: '全国活跃志愿者年度贡献服务总时长；平均到每位活跃志愿者，为 86.52 小时/年。',
   },
   {
     title: '他们走进的是高压家庭',
@@ -159,7 +157,7 @@ export const contributorPages: ContributorPage[] = [
     id: 'who',
     chapter: '他们是谁',
     question: '心智障碍儿童是谁？志愿者是谁？',
-    lead: '她把“被看见”拆成两组人：一边是长期游离在公众视线之外的心智障碍儿童，一边是走向孩子和家庭的志愿者。' + volunteerTotal + '。',
+    lead: '她把“被看见”拆成两组人：一边是长期游离在公众视线之外的心智障碍儿童，一边是从 2.68 亿实名注册志愿者中走出来的助残志愿者。',
     focus: [
       '心智障碍群体约 1200 万-2000 万人。',
       '我国孤独症谱系障碍人群已达 1300 万-1400 万人。',
@@ -181,7 +179,7 @@ export const contributorPages: ContributorPage[] = [
       '心智障碍者家庭月均支出 5871 元。',
       '子女相关支出占家庭月均支出的 43%。',
       '全国活跃志愿者年度贡献服务总时长 41.06 亿小时。',
-      '2024年全国活跃志愿者年度人均服务时长（复算）：' + annualHours + '。',
+      '平均到每位活跃志愿者，为 86.52 小时/年。',
     ],
     quote: '“善意从来不是无限的。它需要被支持，被回应，被接住。”',
     flipFront: '他们不是闲人，而是上班族、学生、退休老人，把本属于自己的时间拿出来填补缝隙。',
@@ -195,7 +193,7 @@ export const contributorPages: ContributorPage[] = [
     question: '疲惫、流失与制度缺口如何形成？',
     lead: '她把困境写得更具体：职业倦怠、薪酬困境、长距离通勤、志愿者留存率不足两成、风险保障缺口和机构资金压力彼此缠绕。',
     focus: [
-      '63.86% 的受访公益从业者 PHQ-9 得分≥5。',
+      '63.86% 的受访公益人存在不同程度抑郁。',
       '同期加入的十多名志愿者中，坚持下来的可能仅 1-2 人。',
       '高校志愿者通勤常常需要约一个半小时。',
       '保险、培训、情绪支持仍依赖机构能力，现实执行参差不齐。',

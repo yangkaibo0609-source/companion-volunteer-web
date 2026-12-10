@@ -1,11 +1,8 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
+import { Fragment, useEffect, useState, type CSSProperties, type RefObject } from 'react'
 import { dataBlackboardScenes, type BlackboardMetric, type DataBlackboardScene as Scene, type SourceParagraph as SourceParagraphData } from '../../data/dataBlackboard'
 import { dataSectionCovers, type SectionCoverAsset } from '../../data/sectionCovers'
-import { citationAnchor } from '../../data/editorialSources'
 import { SectionCover } from './SectionCover'
 import { InlineDataChart } from './InlineDataChart'
-import { SourceCitation } from './SourceNotes'
-import { MentalFigure, RehabFigure, RegistrationFigure, WageFigure } from './VerifiedFigures'
 import { VolunteerMessageWall } from './VolunteerMessageWall'
 import { VolunteerPhotoWall } from './VolunteerPhotoWall'
 import { VolunteerVoiceWall } from './VolunteerVoiceWall'
@@ -14,8 +11,7 @@ type DataBlackboardSectionProps = {
   sectionRef?: RefObject<HTMLElement | null>
 }
 
-function SourceParagraph({ paragraph, index, sceneId }: { paragraph: SourceParagraphData; index: number; sceneId: string }) {
-  const hasSource = (id: string) => paragraph.segments.some((segment) => segment.source?.id === id)
+function SourceParagraph({ paragraph, index }: { paragraph: SourceParagraphData; index: number }) {
   return (
     <>
       {paragraph.segments.length > 0 && (
@@ -23,36 +19,19 @@ function SourceParagraph({ paragraph, index, sceneId }: { paragraph: SourceParag
           {paragraph.segments.map((segment, segmentIndex) => (
             <span className={segment.emphasis ? 'source-emphasis' : undefined} key={`${segment.text}-${segmentIndex}`}>
               {segment.text}
-              {segment.source && <SourceCitation evidence={segment.source} anchor={citationAnchor(sceneId, index, segmentIndex)} />}
             </span>
           ))}
         </p>
-      )}
-      {sceneId === 'group' && hasSource('rehab') && <RehabFigure />}
-      {sceneId === 'volunteers' && hasSource('registered') && <RegistrationFigure />}
-      {sceneId === 'dilemma' && hasSource('mental') && <MentalFigure />}
-      {sceneId === 'dilemma' && hasSource('wages') && <WageFigure />}
-      {sceneId === 'time' && hasSource('service') && (
-        <figure className="editorial-interview-quote">
-          <blockquote>“机构离学校远来回两小时，觉得很折腾很累。”</blockquote>
-          <figcaption><a href="#volunteer-message-03">受访者03 · 阅读完整留言 ↗</a></figcaption>
-        </figure>
-      )}
-      {sceneId === 'echo' && hasSource('rehab') && (
-        <figure className="editorial-interview-quote">
-          <blockquote>“读不懂孩子们的语言”</blockquote>
-          <figcaption><a href="#interview-story-aping">志愿者访谈 · 阅读陪护故事 ↗</a></figcaption>
-        </figure>
       )}
       {paragraph.chart && <InlineDataChart chart={paragraph.chart} />}
     </>
   )
 }
 
-function ChalkReveal({ paragraphs, visible, sceneId }: { paragraphs: SourceParagraphData[]; visible: boolean; sceneId: string }) {
+function ChalkReveal({ paragraphs, visible }: { paragraphs: SourceParagraphData[]; visible: boolean }) {
   return (
     <div className={`chalk-lines${visible ? ' is-visible' : ''}`}>
-      {paragraphs.map((paragraph, index) => <SourceParagraph index={index} key={`${index}-${paragraph.segments.map((segment) => segment.text).join('')}`} paragraph={paragraph} sceneId={sceneId} />)}
+      {paragraphs.map((paragraph, index) => <SourceParagraph index={index} key={`${index}-${paragraph.segments.map((segment) => segment.text).join('')}`} paragraph={paragraph} />)}
     </div>
   )
 }
@@ -98,103 +77,32 @@ function ChalkTimeline({ items, visible }: { items?: string[]; visible: boolean 
   )
 }
 
-function HangingBlackboard({
-  scene,
-  open,
-  notesId,
-  onToggle,
-}: {
-  scene: Scene
-  open: boolean
-  notesId: string
-  onToggle: () => void
-}) {
-  const [pull, setPull] = useState(0)
-  const [dragging, setDragging] = useState(false)
-  const [settling, setSettling] = useState(false)
-  const startY = useRef<number | null>(null)
-  const dragged = useRef(false)
-
-  useEffect(() => {
-    if (!settling) return
-    const timeout = window.setTimeout(() => setSettling(false), 760)
-    return () => window.clearTimeout(timeout)
-  }, [settling])
-
-  const toggle = () => {
-    setSettling(true)
-    onToggle()
-  }
-
-  const beginPull = (event: PointerEvent<HTMLButtonElement>) => {
-    dragged.current = false
-    // Touch keeps native page scrolling and can toggle the board with a tap.
-    if (event.pointerType === 'touch' || event.button !== 0) return
-    startY.current = event.clientY
-    setSettling(false)
-    setDragging(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  const movePull = (event: PointerEvent<HTMLButtonElement>) => {
-    if (startY.current === null) return
-    const distance = event.clientY - startY.current
-    if (Math.abs(distance) > 4) dragged.current = true
-    setPull(Math.min(Math.max(0, distance) / (open ? 58 : 92), 1))
-  }
-
-  const finishPull = (event: PointerEvent<HTMLButtonElement>, cancelled = false) => {
-    if (startY.current === null) return
-    const distance = event.clientY - startY.current
-    startY.current = null
-    setDragging(false)
-    setPull(0)
-    if (!cancelled && dragged.current && distance > (open ? 58 * .62 : 92 * .46)) toggle()
-  }
-
+function HangingBlackboard({ scene }: { scene: Scene }) {
   return (
-    <button
-      aria-controls={notesId}
-      aria-expanded={open}
-      className={`data-blackboard${open ? ' is-open' : ''}${dragging ? ' is-dragging' : ''}${settling ? ' is-settling' : ''}${pull > (open ? .62 : .46) ? ' is-armed' : ''}`}
-      onClick={(event) => {
-        if (event.detail === 0 || !dragged.current) toggle()
-        dragged.current = false
-      }}
-      onLostPointerCapture={(event) => finishPull(event, true)}
-      onPointerCancel={(event) => finishPull(event, true)}
-      onPointerDown={beginPull}
-      onPointerMove={movePull}
-      onPointerUp={finishPull}
-      style={{ '--board-pull': pull } as CSSProperties}
-      type="button"
-    >
+    <div className="data-blackboard is-open is-static" aria-label={`${scene.label}：${scene.question}`}>
       <span className="data-blackboard__ropes" aria-hidden="true" />
       <span className="data-blackboard__surface">
         <span className="data-blackboard__label">{scene.label}</span>
         <strong>{scene.question}</strong>
-        <span className="data-blackboard__disclosure" aria-hidden="true">{open ? '收起数据 −' : '展开数据 ＋'}</span>
         <span className="data-blackboard__tray" aria-hidden="true" />
       </span>
-    </button>
+    </div>
   )
 }
 
 function DataBlackboardScene({ scene }: { scene: Scene }) {
-  const [open, setOpen] = useState(true)
   const [selectedMetric, setSelectedMetric] = useState<string | null>(null)
-  const notesId = `${scene.id}-blackboard-notes`
 
   return (
-    <section id={`${scene.id}-blackboard`} className={`data-blackboard-scene data-blackboard-scene--${scene.id}${open ? ' is-open' : ''}`}>
+    <section id={`${scene.id}-blackboard`} className={`data-blackboard-scene data-blackboard-scene--${scene.id} is-open`}>
       <div className="data-blackboard-scene__board">
-        <HangingBlackboard notesId={notesId} onToggle={() => setOpen((current) => !current)} open={open} scene={scene} />
+        <HangingBlackboard scene={scene} />
       </div>
 
-      <div className="data-blackboard-scene__notes" hidden={!open} id={notesId}>
+      <div className="data-blackboard-scene__notes">
         <div className="chalk-notes-paper is-visible">
           <span className="chalk-notes-paper__pin" aria-hidden="true" />
-          <ChalkReveal paragraphs={scene.paragraphs} visible sceneId={scene.id} />
+          <ChalkReveal paragraphs={scene.paragraphs} visible />
           <div
             className="chalk-metric-cluster is-visible"
             style={{ '--metric-count': Math.min(scene.metrics.length, 4) } as CSSProperties}
@@ -212,6 +120,7 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
           </div>
           {scene.postscript && (
             <section className="chalk-postscript" aria-label="时间的重量补充叙事">
+              <InlineDataChart chart={scene.postscript.chart} className="inline-data-chart--time" />
               <div className="chalk-postscript__copy">
                 {scene.postscript.paragraphs.map((text, index) => (
                   index === scene.postscript?.headingIndex
@@ -224,7 +133,7 @@ function DataBlackboardScene({ scene }: { scene: Scene }) {
           <ChalkTimeline items={scene.timeline} visible />
           {scene.closing && (
             <div className="chalk-closing is-visible">
-              <SourceParagraph index={scene.paragraphs.length} paragraph={scene.closing} sceneId={scene.id} />
+              <SourceParagraph index={scene.paragraphs.length} paragraph={scene.closing} />
             </div>
           )}
         </div>
