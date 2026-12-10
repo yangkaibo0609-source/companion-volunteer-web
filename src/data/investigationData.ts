@@ -34,17 +34,18 @@ export const investigationPhotos = [photo01, photo02, photo03, photo04, photo05,
 
 export const investigationAvatars = [avatar01, avatar02, avatar03, avatar04, avatar05, avatar06, avatar07, avatar08]
 
-export type VoiceClip = { id: string; src: string }
+type VoiceClip = { src: string; duration: number }
 export type VoiceGroup = { id: string; label: string; avatar: string; clips: VoiceClip[] }
 
+// Duration in seconds from each recording's metadata, so cards can show lengths before fetching audio.
 export const voiceGroups: VoiceGroup[] = [
-  { id: '01', label: '志愿者01', avatar: avatar01, clips: [{ id: '01-1', src: voice011 }, { id: '01-2', src: voice012 }] },
-  { id: '02', label: '志愿者02', avatar: avatar02, clips: [{ id: '02-1', src: voice021 }] },
-  { id: '03', label: '志愿者03', avatar: avatar03, clips: [{ id: '03-1', src: voice031 }] },
-  { id: '04', label: '志愿者04', avatar: avatar04, clips: [{ id: '04-1', src: voice041 }, { id: '04-2', src: voice042 }] },
-  { id: '05', label: '志愿者05', avatar: avatar05, clips: [{ id: '05-1', src: voice051 }] },
-  { id: '06', label: '志愿者06', avatar: avatar06, clips: [{ id: '06-1', src: voice061 }, { id: '06-2', src: voice062 }] },
-  { id: '07', label: '志愿者07', avatar: avatar07, clips: [{ id: '07-1', src: voice071 }] },
+  { id: '01', label: '志愿者01', avatar: avatar01, clips: [{ src: voice011, duration: 5.747 }, { src: voice012, duration: 5.146 }] },
+  { id: '02', label: '志愿者02', avatar: avatar02, clips: [{ src: voice021, duration: 4.467 }] },
+  { id: '03', label: '志愿者03', avatar: avatar03, clips: [{ src: voice031, duration: 18.834 }] },
+  { id: '04', label: '志愿者04', avatar: avatar04, clips: [{ src: voice041, duration: 14.237 }, { src: voice042, duration: 9.744 }] },
+  { id: '05', label: '志愿者05', avatar: avatar05, clips: [{ src: voice051, duration: 11.259 }] },
+  { id: '06', label: '志愿者06', avatar: avatar06, clips: [{ src: voice061, duration: 3.683 }, { src: voice062, duration: 22.674 }] },
+  { id: '07', label: '志愿者07', avatar: avatar07, clips: [{ src: voice071, duration: 17.162 }] },
 ]
 
 export type VolunteerMessage = { id: string; identity: string; avatar: string; answer: string }

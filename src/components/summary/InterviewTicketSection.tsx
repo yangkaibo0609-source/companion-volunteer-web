@@ -199,10 +199,53 @@ function TicketStoryBody({ story }: { story: InterviewStory }) {
 }
 
 function TicketStoryAudio({ story }: { story: InterviewStory }) {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+
+  useEffect(() => {
+    const audio = audioRef.current
+    return () => {
+      if (!audio?.hasAttribute('src')) return
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+  }, [])
+
+  function playStory() {
+    const audio = audioRef.current
+    if (!audio) return
+    setStatus('loading')
+    if (!audio.hasAttribute('src')) audio.src = story.audio
+    else if (audio.error) audio.load()
+    void audio.play().catch(() => setStatus('error'))
+  }
+
   return (
     <div className="ticket-story-audio">
-      <strong>点击听有声故事</strong>
-      <audio controls preload="metadata" src={story.audio} />
+      <strong>有声故事</strong>
+      {status !== 'ready' && (
+        <button
+          className="ticket-story-audio__play"
+          type="button"
+          disabled={status === 'loading'}
+          onClick={playStory}
+        >
+          {status === 'loading' ? '正在加载…' : status === 'error' ? '重试播放' : '播放有声故事'}
+        </button>
+      )}
+      <audio
+        aria-label={`有声故事《${story.title}》`}
+        controls
+        hidden={status !== 'ready'}
+        onError={() => setStatus('error')}
+        onPlaying={() => setStatus('ready')}
+        preload="none"
+        ref={audioRef}
+      />
+      {status === 'error' && (
+        <a className="ticket-story-audio__link" href={story.audio} target="_blank" rel="noreferrer">直接打开音频</a>
+      )}
     </div>
   )
 }
@@ -292,6 +335,7 @@ export function InterviewTicketSection({ sectionRef }: InterviewTicketSectionPro
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeStage()
+      if (event.target instanceof HTMLMediaElement) return
       if (event.key === 'ArrowLeft') showPrevious()
       if (event.key === 'ArrowRight') showNext()
     }

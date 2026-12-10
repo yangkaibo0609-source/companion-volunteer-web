@@ -77,7 +77,7 @@ const nodes = [
 
 export function PolicyTimeline() {
   return (
-    <section className="policy-chronology" aria-labelledby="policy-chronology-title">
+    <section className="policy-chronology review-blackboard" aria-labelledby="policy-chronology-title">
       <h2 id="policy-chronology-title">写进制度的支持</h2>
       <p>陪护中的支持，既涉及儿童与家庭的服务，也涉及志愿者的培训和保障。沿着这些关键节点，可以看到制度对相关责任作出的安排。</p>
       <ol>

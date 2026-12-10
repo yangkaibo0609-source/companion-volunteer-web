@@ -1,91 +1,116 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { voiceGroups } from '../../data/investigationData'
+import { voiceGroups, type VoiceGroup } from '../../data/investigationData'
 
-type PlaybackState = {
+type ClipSelection = { group: VoiceGroup; index: number }
+type Playback = {
   groupId: string
-  clipIndex: number
-  playing: boolean
+  status: 'paused' | 'loading' | 'playing' | 'error'
+  elapsed: number
 }
 
-const idlePlayback: PlaybackState = { groupId: '', clipIndex: 0, playing: false }
+const idle: Playback = { groupId: '', status: 'paused', elapsed: 0 }
 
-function formatDuration(duration?: number) {
-  if (!duration || !Number.isFinite(duration)) return '--:--'
-  const minutes = Math.floor(duration / 60)
-  return `${minutes}:${String(Math.round(duration % 60)).padStart(2, '0')}`
+function groupDuration(group: VoiceGroup, end = group.clips.length) {
+  return group.clips.slice(0, end).reduce((total, clip) => total + clip.duration, 0)
+}
+
+function formatDuration(duration: number) {
+  const seconds = Math.round(duration)
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 }
 
 export function VolunteerVoiceWall() {
-  const sectionRef = useRef<HTMLElement | null>(null)
-  const audioRefs = useRef(new Map<string, HTMLAudioElement>())
-  const [playback, setPlayback] = useState<PlaybackState>(idlePlayback)
-  const [durations, setDurations] = useState<Record<string, number>>({})
-  const [elapsedByGroup, setElapsedByGroup] = useState<Record<string, number>>({})
-  const [failedGroups, setFailedGroups] = useState<Set<string>>(new Set())
+  const sectionRef = useRef<HTMLElement>(null)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const selection = useRef<ClipSelection | null>(null)
+  const attempt = useRef(0)
+  const [playback, setPlayback] = useState<Playback>(idle)
 
-  const pauseAll = useCallback((reset = true) => {
-    audioRefs.current.forEach((audio) => {
-      audio.pause()
-      if (reset) audio.currentTime = 0
-    })
-    setPlayback(idlePlayback)
-    if (reset) setElapsedByGroup({})
+  const stop = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio || !selection.current) return
+    selection.current = null
+    attempt.current += 1
+    audio.pause()
+    audio.removeAttribute('src')
+    audio.load()
+    setPlayback(idle)
   }, [])
 
   useEffect(() => {
     const section = sectionRef.current
-    if (!section) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) pauseAll()
-    }, { threshold: 0.08 })
-    observer.observe(section)
+    const observer = section && typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) stop()
+      })
+      : null
+    if (section) observer?.observe(section)
 
     const handleVisibility = () => {
-      if (document.hidden) pauseAll()
+      if (document.hidden) stop()
     }
     document.addEventListener('visibilitychange', handleVisibility)
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       document.removeEventListener('visibilitychange', handleVisibility)
-      pauseAll()
+      stop()
     }
-  }, [pauseAll])
+  }, [stop])
 
-  const toggleGroup = async (group: (typeof voiceGroups)[number]) => {
-    const sameGroup = playback.groupId === group.id
-    let clipIndex = sameGroup ? playback.clipIndex : 0
-    let audio = audioRefs.current.get(group.clips[clipIndex].id)
+  function updateStatus(status: Playback['status']) {
+    setPlayback((current) => ({ ...current, status }))
+  }
+
+  async function playClip(group: VoiceGroup, index: number, restart = false) {
+    const audio = audioRef.current
     if (!audio) return
+    const clip = group.clips[index]
+    const playAttempt = ++attempt.current
+    const sameClip = selection.current?.group === group && selection.current.index === index
+    selection.current = { group, index }
+    setPlayback((current) => ({
+      groupId: group.id,
+      status: 'loading',
+      elapsed: sameClip && !restart ? current.elapsed : groupDuration(group, index),
+    }))
 
-    if (sameGroup && playback.playing && !audio.paused) {
-      audio.pause()
-      setPlayback((current) => ({ ...current, playing: false }))
-      return
-    }
-
-    if (!sameGroup) {
-      audioRefs.current.forEach((item) => {
-        item.pause()
-        item.currentTime = 0
-      })
-      setElapsedByGroup((current) => ({ ...current, [group.id]: 0 }))
-    } else if (audio.ended) {
-      group.clips.forEach((clip) => {
-        const item = audioRefs.current.get(clip.id)
-        if (item) item.currentTime = 0
-      })
-      clipIndex = 0
-      audio = audioRefs.current.get(group.clips[0].id)
-      if (!audio) return
-      setElapsedByGroup((current) => ({ ...current, [group.id]: 0 }))
-    }
+    if (!sameClip) audio.src = clip.src
+    else if (audio.error) audio.load()
+    else if (restart) audio.currentTime = 0
 
     try {
       await audio.play()
-      setPlayback({ groupId: group.id, clipIndex, playing: true })
-    } catch {
-      setFailedGroups((current) => new Set(current).add(group.id))
+    } catch (error) {
+      if (attempt.current !== playAttempt) return
+      updateStatus(error instanceof DOMException && error.name === 'AbortError' ? 'paused' : 'error')
     }
+  }
+
+  function toggleGroup(group: VoiceGroup) {
+    const audio = audioRef.current
+    if (!audio) return
+    const current = selection.current
+    const sameGroup = current?.group === group
+    if (sameGroup && !audio.paused && !audio.ended) {
+      attempt.current += 1
+      audio.pause()
+      updateStatus('paused')
+      return
+    }
+
+    const restart = sameGroup && audio.ended
+    void playClip(group, sameGroup && !restart ? current.index : 0, restart)
+  }
+
+  function advanceClip() {
+    const current = selection.current
+    if (!current || !audioRef.current?.ended) return
+    const { group, index } = current
+    if (index + 1 < group.clips.length) {
+      void playClip(group, index + 1)
+      return
+    }
+    setPlayback({ groupId: group.id, status: 'paused', elapsed: groupDuration(group) })
   }
 
   return (
@@ -98,11 +123,11 @@ export function VolunteerVoiceWall() {
 
       <div className="voice-portrait-grid">
         {voiceGroups.map((group) => {
-          const totalDuration = group.clips.reduce((total, clip) => total + (durations[clip.id] ?? 0), 0)
-          const elapsed = elapsedByGroup[group.id] ?? 0
-          const progress = totalDuration > 0 ? Math.min(elapsed / totalDuration, 1) : 0
-          const isPlaying = playback.groupId === group.id && playback.playing
-          const failed = failedGroups.has(group.id)
+          const status = playback.groupId === group.id ? playback.status : 'paused'
+          const total = groupDuration(group)
+          const progress = playback.groupId === group.id ? Math.min(playback.elapsed / total, 1) : 0
+          const canPause = status === 'playing' || status === 'loading'
+          const action = canPause ? '暂停' : status === 'error' ? '重试播放' : '播放'
 
           return (
             <article className="voice-portrait" key={group.id}>
@@ -110,71 +135,48 @@ export function VolunteerVoiceWall() {
                 <img alt="" src={group.avatar} />
                 <div><span>受访者 {group.id}</span><strong>{group.label}</strong></div>
               </div>
-
               <div className="voice-portrait__clips">
                 <div className="voice-clip">
                   <button
-                    aria-label={`${isPlaying ? '暂停' : '播放'}${group.label}语音`}
-                    className={isPlaying ? 'is-playing' : ''}
-                    disabled={failed}
-                    onClick={() => void toggleGroup(group)}
+                    aria-label={`${action}${group.label}语音`}
+                    className={status === 'playing' ? 'is-playing' : ''}
+                    onClick={() => toggleGroup(group)}
                     type="button"
                   >
-                    <span className="voice-clip__play" aria-hidden="true">{isPlaying ? 'Ⅱ' : '▶'}</span>
+                    <span className="voice-clip__play" aria-hidden="true">{canPause ? 'Ⅱ' : '▶'}</span>
                     <span className="voice-clip__waves" aria-hidden="true"><i /><i /><i /><i /><i /></span>
                     <span className="voice-clip__progress" aria-hidden="true"><i style={{ width: `${progress * 100}%` }} /></span>
-                    <span className="voice-clip__duration">{failed ? '暂不可用' : formatDuration(totalDuration)}</span>
+                    <span className="voice-clip__duration" aria-live="polite">
+                      {status === 'loading' ? '加载中' : status === 'error' ? '重试' : formatDuration(total)}
+                    </span>
                   </button>
-
-                  {group.clips.map((clip, clipIndex) => (
-                    <audio
-                      className="voice-sequence-audio"
-                      key={clip.id}
-                      onEnded={() => {
-                        const nextClip = group.clips[clipIndex + 1]
-                        if (!nextClip) {
-                          setElapsedByGroup((current) => ({ ...current, [group.id]: totalDuration }))
-                          setPlayback({ groupId: group.id, clipIndex, playing: false })
-                          return
-                        }
-
-                        const nextAudio = audioRefs.current.get(nextClip.id)
-                        if (!nextAudio) return
-                        nextAudio.currentTime = 0
-                        setPlayback({ groupId: group.id, clipIndex: clipIndex + 1, playing: true })
-                        void nextAudio.play().catch(() => {
-                          setFailedGroups((current) => new Set(current).add(group.id))
-                          setPlayback({ groupId: group.id, clipIndex: clipIndex + 1, playing: false })
-                        })
-                      }}
-                      onLoadedMetadata={(event) => {
-                        const duration = event.currentTarget.duration
-                        setDurations((current) => ({ ...current, [clip.id]: duration }))
-                      }}
-                      onTimeUpdate={(event) => {
-                        const currentTime = event.currentTarget.currentTime
-                        const precedingDuration = group.clips
-                          .slice(0, clipIndex)
-                          .reduce((total, precedingClip) => total + (durations[precedingClip.id] ?? 0), 0)
-                        setElapsedByGroup((current) => ({
-                          ...current,
-                          [group.id]: precedingDuration + currentTime,
-                        }))
-                      }}
-                      preload="metadata"
-                      ref={(node) => {
-                        if (node) audioRefs.current.set(clip.id, node)
-                        else audioRefs.current.delete(clip.id)
-                      }}
-                      src={clip.src}
-                    />
-                  ))}
                 </div>
               </div>
             </article>
           )
         })}
       </div>
+      <audio
+        className="voice-sequence-audio"
+        ref={audioRef}
+        preload="none"
+        onEnded={advanceClip}
+        onError={(event) => {
+          if (selection.current && event.currentTarget.error) {
+            attempt.current += 1
+            updateStatus('error')
+          }
+        }}
+        onPlaying={(event) => {
+          if (selection.current && !event.currentTarget.paused) updateStatus('playing')
+        }}
+        onTimeUpdate={(event) => {
+          const current = selection.current
+          if (!current) return
+          const elapsed = groupDuration(current.group, current.index) + event.currentTarget.currentTime
+          setPlayback((previous) => ({ ...previous, elapsed }))
+        }}
+      />
     </section>
   )
 }
